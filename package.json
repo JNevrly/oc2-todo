@@ -1,0 +1,22 @@
+{
+  "name": "opencode-project-todos",
+  "version": "0.2.0",
+  "description": "A project-scoped todo list for OpenCode Desktop and its agents",
+  "type": "module",
+  "exports": {
+    ".": "./src/server.ts",
+    "./gui-experimental": "./gui/plugin.toml",
+    "./rpc": "./src/rpc.ts"
+  },
+  "files": ["src", "gui"],
+  "scripts": {
+    "check": "tsc -p tsconfig.json && tsc -p gui/tsconfig.json"
+  },
+  "dependencies": {
+    "@opencode/plugin": "2.6.6"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "~5.9.3"
+  }
+}
