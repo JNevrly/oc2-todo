@@ -15,10 +15,15 @@ type ProjectView = {
   pendingAdd?: NewTodo
 }
 
-type Mutation = ["add", NewTodo] | ["edit", TodoEdit] | ["setCompleted", TodoCompletion] | ["move", TodoMove]
+type Mutation =
+  | ["add", NewTodo]
+  | ["edit", TodoEdit]
+  | ["setCompleted", TodoCompletion]
+  | ["move", TodoMove]
+  | ["remove", Pick<Todo, "id">]
 
 export default plugin.defineWindow((ctx) => {
-  const { App, Layout, Server, System, Toast } = ctx.services
+  const { App, Dialog, Layout, Menu, Server, System, Toast } = ctx.services
   const changed = ctx.CreateSignal()
   const quickAdd = ctx.CreateEditor()
   const editTitle = ctx.CreateEditor()
@@ -65,6 +70,9 @@ export default plugin.defineWindow((ctx) => {
       const list = response.json?.output
       if (response.ok && Array.isArray(list?.todos)) {
         current.list = list as TodoList
+        if (current.editing && !current.list.todos.some((todo) => todo.id === current.editing)) {
+          current.editing = undefined
+        }
         current.loadError = undefined
       } else {
         current.loadError = response.json?.message ?? response.error ?? "Could not load the project list."
@@ -139,6 +147,25 @@ export default plugin.defineWindow((ctx) => {
     }
   }
 
+  async function openTodoMenu(current: ProjectView, todo: Todo, { x, y }: UiEvent) {
+    if (current !== project || current.saving || current.loadError) return
+    const choice = await Menu.OpenAsync({
+      x,
+      y,
+      label: "Todo actions",
+      items: [{ id: "delete", title: "Delete", icon: "trash-todo", danger: true }],
+    })
+    if (choice !== "delete" || current !== project) return
+
+    const confirmed = await Dialog.ConfirmAsync({
+      title: "Delete todo?",
+      body: todo.title,
+      confirmLabel: "Delete",
+      destructive: true,
+    })
+    if (confirmed) await save(current, "remove", { id: todo.id })
+  }
+
   async function openList() {
     followRoute()
     const current = project
@@ -156,7 +183,10 @@ export default plugin.defineWindow((ctx) => {
   }
 
   function renderEditor(current: ProjectView, todo: Todo, busy: boolean) {
-    return ui.col({ key: todo.id, w: "full", pad: 8, gap: 8, fill: "surface-1", radius: 8 }, [
+    return ui.frame({
+      key: todo.id, direction: "col", w: "full", pad: 8, gap: 8, fill: "surface-1", radius: 8,
+      onContextMenu: (event) => openTodoMenu(current, todo, event),
+    }, [
       ui.field({
         key: "todo-title", editor: editTitle, w: "full", label: "Todo text", placeholder: "Todo text",
         readOnly: busy, onSubmit: () => saveEdit(current, todo.id),
@@ -213,7 +243,10 @@ export default plugin.defineWindow((ctx) => {
         disabled: busy,
       }, [ui.icon("grip", { size: 16, m: 4, color: "text-weak" })]),
     ])
-    return ui.frame({ key: todo.id, w: "full" }, [
+    return ui.frame({
+      key: todo.id, w: "full",
+      onContextMenu: (event) => openTodoMenu(current, todo, event),
+    }, [
       row,
       // Drop zones take part in drag hit testing without taking ordinary clicks.
       reorderable && ui.dropZone({

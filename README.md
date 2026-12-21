@@ -2,6 +2,8 @@
 
 In an OpenCode Desktop conversation, click the circled checkmark at the upper right of the title bar (**Toggle Project Todos**) to show the list. Drag the divider to adjust the panel’s width. Type a todo and press Enter to add it at the top. Click its text to edit it or add optional **Details**. Check it off to move it to **Completed**, or uncheck it there to reopen it. Drag the dotted handle to reorder items within a section.
 
+To delete a todo in either section, right-click it, choose **Delete**, and confirm.
+
 OpenCode saves the list on the server across restarts. Sessions and Git worktrees of the same project see the same list. To read it in chat, ask “What’s left on my project todo list?” or ask explicitly for `project_todos.list`. The tool is read-only and shows open todos by default; ask for completed items to include them.
 
 ## Install locally

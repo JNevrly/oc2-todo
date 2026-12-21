@@ -68,6 +68,15 @@ export const ProjectTodos = Rpc.define({
       output: empty,
       errors: { ...notFound, different_sections: empty },
     },
+    remove: {
+      input: {
+        type: "object",
+        properties: { id },
+        required: ["id"],
+        additionalProperties: false,
+      },
+      output: empty,
+    },
   },
   events: {
     changed: {

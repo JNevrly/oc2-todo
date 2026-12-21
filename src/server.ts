@@ -94,6 +94,16 @@ export default Plugin.define({
         })
         return {}
       },
+      remove: async (input) => {
+        const { id } = input as Pick<Todo, "id">
+        await change((todos) => {
+          const index = todos.findIndex((todo) => todo.id === id)
+          if (index < 0) return false
+          todos.splice(index, 1)
+          return true
+        })
+        return {}
+      },
     })
 
     await ctx.tool.transform((editor) => {
